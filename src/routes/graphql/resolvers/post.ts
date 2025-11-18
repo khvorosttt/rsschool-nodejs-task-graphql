@@ -11,7 +11,7 @@ export const postFields = {
   },
   
   post: {
-    type: new GraphQLNonNull(Post),
+    type: Post,
     args: { id: { type: new GraphQLNonNull(GraphQLString) } },
     resolve: async (_, args: { id: string }, context: { prisma: FastifyInstance['prisma'] }) => {
       return context.prisma.post.findUnique({

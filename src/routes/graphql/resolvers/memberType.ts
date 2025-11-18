@@ -20,3 +20,13 @@ export const memberTypeFields = {
     }
   }
 };
+
+export const memberTypeResolvers = {
+  memberType: {
+    resolve: async (parent: {memberTypeId: string}, _, context: { prisma: FastifyInstance['prisma'] }) => {
+      return await context.prisma.memberType.findUnique({
+        where: { id: parent.memberTypeId }
+      });
+    }
+  }
+};
