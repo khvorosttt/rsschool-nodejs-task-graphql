@@ -2,6 +2,7 @@ import { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { createGqlResponseSchema, gqlResponseSchema } from './schemas.js';
 import { graphql, GraphQLObjectType, GraphQLSchema, GraphQLString } from 'graphql';
 import { memberTypeFields } from './resolvers/memberType.js';
+import { postFields } from './resolvers/post.js';
 
 const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
   const { prisma } = fastify;
@@ -36,7 +37,8 @@ const schema = new GraphQLSchema({
           return 'Hello!';
         }
       },
-      ...memberTypeFields
+      ...memberTypeFields,
+      ...postFields
     }
   }),
 
