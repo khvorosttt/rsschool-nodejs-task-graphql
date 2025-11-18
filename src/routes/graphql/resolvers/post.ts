@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
-import { GraphQLList, GraphQLNonNull, GraphQLString } from "graphql";
+import { GraphQLList, GraphQLNonNull } from "graphql";
 import { Post } from "../types/Post.js";
+import { UUIDType } from "../types/uuid.js";
 
 export const postFields = {
   posts: {
@@ -12,10 +13,20 @@ export const postFields = {
   
   post: {
     type: Post,
-    args: { id: { type: new GraphQLNonNull(GraphQLString) } },
+    args: { id: { type: new GraphQLNonNull(UUIDType) } },
     resolve: async (_, args: { id: string }, context: { prisma: FastifyInstance['prisma'] }) => {
       return context.prisma.post.findUnique({
         where: { id: args.id }
+      });
+    }
+  }
+};
+
+export const postResolvers = {
+  posts: {
+    resolve: async (parent: {id: string}, _, context: { prisma: FastifyInstance['prisma'] }) => {
+      return await context.prisma.post.findMany({
+        where: { authorId: parent.id }
       });
     }
   }

@@ -1,9 +1,10 @@
 import { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { createGqlResponseSchema, gqlResponseSchema } from './schemas.js';
-import { graphql, GraphQLObjectType, GraphQLSchema, GraphQLString } from 'graphql';
+import { graphql, GraphQLObjectType, GraphQLSchema } from 'graphql';
 import { memberTypeFields } from './resolvers/memberType.js';
 import { postFields } from './resolvers/post.js';
 import { profileFields } from './resolvers/profile.js';
+import { userFields } from './resolvers/user.js';
 
 const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
   const { prisma } = fastify;
@@ -32,15 +33,10 @@ const schema = new GraphQLSchema({
   query: new GraphQLObjectType({
     name: 'RootQuery',
     fields: {
-      testString: {
-        type: GraphQLString,
-        resolve: async () => {
-          return 'Hello!';
-        }
-      },
       ...memberTypeFields,
       ...postFields,
-      ...profileFields
+      ...profileFields,
+      ...userFields
     }
   }),
 
