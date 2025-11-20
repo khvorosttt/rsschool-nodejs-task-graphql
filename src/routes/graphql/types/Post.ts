@@ -39,7 +39,7 @@ export interface IPostChange {
 }
 
 export interface IPostInput {
-    input: IPost
+    dto: IPost
 }
 
 export { Post, CreatePostInput, ChangePostInput };

@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { GraphQLBoolean, GraphQLList, GraphQLNonNull, GraphQLString } from "graphql";
+import { GraphQLBoolean, GraphQLList, GraphQLNonNull } from "graphql";
 import { ChangePostInput, CreatePostInput, IPostChange, IPostInput, Post } from "../types/Post.js";
 import { UUIDType } from "../types/uuid.js";
 
@@ -35,28 +35,28 @@ export const postResolvers = {
 export const postMutationFields = {
   createPost: {
         type: new GraphQLNonNull(Post),
-        args: { input: { type: CreatePostInput } },
+        args: { dto: { type: new GraphQLNonNull(CreatePostInput) } },
         resolve: async (_, args: IPostInput, context: { prisma: FastifyInstance['prisma'] }) => {
-          return context.prisma.post.create({ data: args.input, });
+          return context.prisma.post.create({ data: args.dto, });
         }
       },
       changePost: {
         type: new GraphQLNonNull(Post),
        args: { 
-        id: { type: new GraphQLNonNull(GraphQLString) },
-        input: { type: ChangePostInput } 
+        id: { type: new GraphQLNonNull(UUIDType) },
+        dto: { type: new GraphQLNonNull(ChangePostInput) } 
       },
-        resolve: async (_, args: { id: string; input: IPostChange }, context: { prisma: FastifyInstance['prisma'] }) => {
+        resolve: async (_, args: { id: string; dto: IPostChange }, context: { prisma: FastifyInstance['prisma'] }) => {
           return context.prisma.post.update({ 
             where: { id: args.id },
-            data: args.input,
+            data: args.dto,
           });
         }
       },
       deletePost: {
         type: GraphQLBoolean,
         args: { 
-          id: { type: new GraphQLNonNull(GraphQLString) },
+          id: { type: new GraphQLNonNull(UUIDType) },
         },
         resolve: async (_, args: { id: string }, context: { prisma: FastifyInstance['prisma'] }) => {
           try{

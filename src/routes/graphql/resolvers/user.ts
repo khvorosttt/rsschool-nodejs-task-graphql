@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
-import { GraphQLList, GraphQLNonNull, GraphQLObjectType } from "graphql";
-import { User } from "../types/User.js";
+import { GraphQLBoolean, GraphQLList, GraphQLNonNull, GraphQLObjectType } from "graphql";
+import { ChangeUserInput, CreateUserInput, IUser, IUserChange, User } from "../types/User.js";
 import { UUIDType } from "../types/uuid.js";
 
 export const userFields = {
@@ -49,3 +49,84 @@ export const userResolvers = {
     }
   }
 };
+
+export const userMutationFields = {
+  createUser: {
+    type: new GraphQLNonNull(User),
+    args: { dto: { type: CreateUserInput } },
+    resolve: async (_, args: {dto: IUser}, context: { prisma: FastifyInstance['prisma'] }) => {
+      return context.prisma.user.create({ data: args.dto, });
+    }
+  },
+  changeUser: {
+    type: new GraphQLNonNull(User),
+    args: { 
+      id: { type: new GraphQLNonNull(UUIDType) },
+      dto: { type: ChangeUserInput } 
+    },
+    resolve: async (_, args: { id: string; dto: IUserChange }, context: { prisma: FastifyInstance['prisma'] }) => {
+      return context.prisma.user.update({ 
+        where: { id: args.id },
+        data: args.dto,
+      });
+    }
+  },
+  deleteUser: {
+    type: GraphQLBoolean,
+    args: { 
+      id: { type: new GraphQLNonNull(UUIDType) },
+    },
+    resolve: async (_, args: { id: string; }, context: { prisma: FastifyInstance['prisma'] }) => {
+      try{
+        await context.prisma.user.delete({ 
+          where: { id: args.id },
+        });
+        return true;
+      } catch(_) {
+        return false;
+      }
+    }
+  },
+  subscribeTo: {
+    type: GraphQLBoolean,
+    args: {
+      userId: { type: new GraphQLNonNull(UUIDType) },
+      authorId: { type: new GraphQLNonNull(UUIDType) },
+    },
+    resolve: async (_, args: { userId: string; authorId: string }, context: { prisma: FastifyInstance['prisma'] }) => {
+      try{
+        await context.prisma.subscribersOnAuthors.create({ 
+          data: {
+            subscriberId: args.userId,
+            authorId: args.authorId
+          },
+        });
+        return true;
+      } catch(_) {
+        return false;
+      }
+    }
+  },
+  unsubscribeFrom: {
+    type: GraphQLBoolean,
+    args: {
+      userId: { type: new GraphQLNonNull(UUIDType) },
+      authorId: { type: new GraphQLNonNull(UUIDType) },
+    },
+    resolve: async (_, args: { userId: string; authorId: string }, context: { prisma: FastifyInstance['prisma'] }) => {
+      try{
+        await context.prisma.subscribersOnAuthors.delete({ 
+          where: {
+            subscriberId_authorId: {
+              subscriberId: args.userId,
+              authorId: args.authorId,
+            },
+          },
+        });
+        return true;
+      } catch(_) {
+        return false;
+      }
+    }
+  }
+}

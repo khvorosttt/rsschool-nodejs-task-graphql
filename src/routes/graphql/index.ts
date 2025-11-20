@@ -4,7 +4,7 @@ import { graphql, GraphQLObjectType, GraphQLSchema } from 'graphql';
 import { memberTypeFields } from './resolvers/memberType.js';
 import { postFields, postMutationFields } from './resolvers/post.js';
 import { profileFields, profileMutationFields } from './resolvers/profile.js';
-import { userFields } from './resolvers/user.js';
+import { userFields, userMutationFields } from './resolvers/user.js';
 
 const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
   const { prisma } = fastify;
@@ -44,6 +44,7 @@ const schema = new GraphQLSchema({
     fields: {
       ...postMutationFields,
       ...profileMutationFields,
+      ...userMutationFields,
     }
   })
 })

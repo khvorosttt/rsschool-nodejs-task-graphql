@@ -1,4 +1,4 @@
-import { GraphQLFloat, GraphQLList, GraphQLNonNull, GraphQLObjectType, GraphQLString } from "graphql";
+import { GraphQLFloat, GraphQLInputObjectType, GraphQLList, GraphQLNonNull, GraphQLObjectType, GraphQLString } from "graphql";
 import { UUIDType } from "./uuid.js";
 import { Post } from "./Post.js";
 import { postResolvers } from "../resolvers/post.js";
@@ -31,4 +31,30 @@ const User = new GraphQLObjectType({
     })
 });
 
-export { User };
+const CreateUserInput = new GraphQLInputObjectType({
+    name: 'CreateUserInput',
+    fields: {
+        name: { type: new GraphQLNonNull(GraphQLString) },
+        balance: { type: new GraphQLNonNull(GraphQLFloat) },
+    }
+});
+
+const ChangeUserInput = new GraphQLInputObjectType({
+    name: 'ChangeUserInput',
+    fields: {
+        name: { type: GraphQLString },
+        balance: { type: GraphQLFloat },
+    }
+});
+
+export interface IUser {
+    name: string;
+    balance: number;
+}
+
+export interface IUserChange {
+    name?: string;
+    balance?: number;
+}
+
+export { User, CreateUserInput, ChangeUserInput };
