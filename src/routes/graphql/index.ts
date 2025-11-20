@@ -2,7 +2,7 @@ import { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { createGqlResponseSchema, gqlResponseSchema } from './schemas.js';
 import { graphql, GraphQLObjectType, GraphQLSchema } from 'graphql';
 import { memberTypeFields } from './resolvers/memberType.js';
-import { postFields } from './resolvers/post.js';
+import { postFields, postMutationFields } from './resolvers/post.js';
 import { profileFields } from './resolvers/profile.js';
 import { userFields } from './resolvers/user.js';
 
@@ -39,7 +39,12 @@ const schema = new GraphQLSchema({
       ...userFields
     }
   }),
-
+  mutation: new GraphQLObjectType({
+    name: 'RootMutation',
+    fields: {
+      ...postMutationFields,
+    }
+  })
 })
 
 export default plugin;
