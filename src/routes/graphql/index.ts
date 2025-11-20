@@ -1,10 +1,13 @@
 import { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { createGqlResponseSchema, gqlResponseSchema } from './schemas.js';
-import { graphql, GraphQLObjectType, GraphQLSchema } from 'graphql';
+import { graphql, GraphQLObjectType, GraphQLSchema, parse, validate } from 'graphql';
 import { memberTypeFields } from './resolvers/memberType.js';
 import { postFields, postMutationFields } from './resolvers/post.js';
 import { profileFields, profileMutationFields } from './resolvers/profile.js';
 import { userFields, userMutationFields } from './resolvers/user.js';
+import depthLimit from 'graphql-depth-limit';
+
+const MAX_DEPTH_LIMIT = 5;
 
 const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
   const { prisma } = fastify;
@@ -19,6 +22,11 @@ const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
       },
     },
     async handler(req) {
+      const depthError = validate(schema, parse(req.body.query), [depthLimit(MAX_DEPTH_LIMIT)]);
+      if(depthError.length) {
+        return { errors: depthError };
+      }
+      
       return graphql({
         schema,
         source: req.body.query,
@@ -47,6 +55,6 @@ const schema = new GraphQLSchema({
       ...userMutationFields,
     }
   })
-})
+});
 
 export default plugin;
