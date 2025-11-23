@@ -6,6 +6,10 @@ import { postFields, postMutationFields } from './resolvers/post.js';
 import { profileFields, profileMutationFields } from './resolvers/profile.js';
 import { userFields, userMutationFields } from './resolvers/user.js';
 import depthLimit from 'graphql-depth-limit';
+import { postLoader } from './loaders/postLoader.js';
+import { profileLoader } from './loaders/profileLoader.js';
+import { memberTypeLoader } from './loaders/memberTypeLoader.js';
+import { subscribedToUserLoader, userLoader, userSubscribedToLoader } from './loaders/userLoader.js';
 
 const MAX_DEPTH_LIMIT = 5;
 
@@ -31,7 +35,15 @@ const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
         schema,
         source: req.body.query,
         variableValues: req.body.variables,
-        contextValue: {prisma},
+        contextValue: {
+          prisma,
+          postLoader: postLoader(prisma),
+          profileLoader: profileLoader(prisma),
+          memberTypeLoader: memberTypeLoader(prisma),
+          userLoader: userLoader(prisma),
+          userSubscribedToLoader: userSubscribedToLoader(prisma),
+          subscribedToUserLoader: subscribedToUserLoader(prisma),
+        },
       });
     },
   });

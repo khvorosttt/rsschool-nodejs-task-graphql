@@ -1,12 +1,12 @@
-import { FastifyInstance } from "fastify";
 import { GraphQLBoolean, GraphQLList, GraphQLNonNull } from "graphql";
 import { ChangeProfileInput, CreateProfileInput, IProfile, IProfileChange, Profile } from "../types/Profile.js";
 import { UUIDType } from "../types/uuid.js";
+import { IContext } from "../types/Context.js";
 
 export const profileFields = {
   profiles: {
     type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(Profile))),
-    resolve: async (_, __, context: { prisma: FastifyInstance['prisma'] }) => {
+    resolve: async (_, __, context: IContext) => {
       return context.prisma.profile.findMany();
     }
   },
@@ -14,7 +14,7 @@ export const profileFields = {
   profile: {
     type: Profile,
     args: { id: { type: new GraphQLNonNull(UUIDType) } },
-    resolve: async (_, args: { id: string }, context: { prisma: FastifyInstance['prisma'] }) => {
+    resolve: async (_, args: { id: string }, context: IContext) => {
       return context.prisma.profile.findUnique({
         where: { id: args.id }
       });
@@ -24,10 +24,8 @@ export const profileFields = {
 
 export const profileResolvers = {
   profile: {
-    resolve: async (parent: {id: string}, _, context: { prisma: FastifyInstance['prisma'] }) => {
-      return await context.prisma.profile.findUnique({
-        where: { userId: parent.id }
-      });
+    resolve: async (parent: {id: string}, _, context: IContext) => {
+      return await context.profileLoader.load(parent.id);
     }
   }
 };
@@ -36,7 +34,7 @@ export const profileMutationFields = {
   createProfile: {
     type: new GraphQLNonNull(Profile),
     args: { dto: { type: new GraphQLNonNull(CreateProfileInput) } },
-    resolve: async (_, args: {dto: IProfile}, context: { prisma: FastifyInstance['prisma'] }) => {
+    resolve: async (_, args: {dto: IProfile}, context: IContext) => {
       return context.prisma.profile.create({ data: args.dto, });
     }
   },
@@ -46,7 +44,7 @@ export const profileMutationFields = {
       id: { type: new GraphQLNonNull(UUIDType) },
       dto: { type: new GraphQLNonNull(ChangeProfileInput) } 
     },
-    resolve: async (_, args: { id: string; dto: IProfileChange }, context: { prisma: FastifyInstance['prisma'] }) => {
+    resolve: async (_, args: { id: string; dto: IProfileChange }, context: IContext) => {
       return context.prisma.profile.update({ 
         where: { id: args.id },
         data: args.dto,
@@ -58,7 +56,7 @@ export const profileMutationFields = {
     args: { 
       id: { type: new GraphQLNonNull(UUIDType) },
     },
-    resolve: async (_, args: { id: string; }, context: { prisma: FastifyInstance['prisma'] }) => {
+    resolve: async (_, args: { id: string; }, context: IContext) => {
       try{
         await context.prisma.profile.delete({ 
           where: { id: args.id },
